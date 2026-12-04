@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { StrictMode, type ReactNode } from 'react'
 import { useStore } from 'zustand'
 import { ConfirmationDialogContext } from '../../../confirmation-dialog-context'
+import { TooltipProvider } from '../../../ui/tooltip'
 import {
   createTestStore,
   createBrowserMockApi
@@ -112,7 +113,7 @@ function SessionSection() {
 function mount(node: ReactNode) {
   return render(
     <ConfirmationDialogContext.Provider value={mocks.confirm}>
-      {node}
+      <TooltipProvider>{node}</TooltipProvider>
     </ConfirmationDialogContext.Provider>
   )
 }

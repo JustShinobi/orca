@@ -17,6 +17,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger
 } from '../../../ui/dropdown-menu'
+import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
 import { BrowserCookieImportDisclosure } from '../../../BrowserCookieImportDisclosure'
 import { BrowserCookieImportMachineNotice } from '../../../BrowserCookieImportMachineNotice'
 import { useAppStore } from '../../../../store/index'
@@ -115,6 +116,11 @@ export function BrowserProfileRow({
   const sourceLabel = profile.source
     ? `${BROWSER_FAMILY_LABELS[profile.source.browserFamily] ?? profile.source.browserFamily}${profile.source.profileName ? ` (${profile.source.profileName})` : ''}`
     : t('auto.components.settings.BrowserProfileRow.796d846483', 'No cookies imported')
+  const trashLabel = isDefault
+    ? t('auto.components.settings.BrowserProfileRow.clearDefaultCookies', 'Clear default cookies')
+    : t('auto.components.settings.BrowserProfileRow.removeProfile', 'Remove profile "{{value0}}"', {
+        value0: profile.label
+      })
 
   // Use role=button because nested dropdown/trash buttons make a native button invalid and trigger hydration warnings.
   return (
@@ -212,47 +218,56 @@ export function BrowserProfileRow({
             <BrowserCookieImportDisclosure />
           </DropdownMenuContent>
         </DropdownMenu>
-        {isDefault ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-7 text-muted-foreground hover:text-destructive"
-            disabled={!profile.source}
-            onClick={async () => {
-              const ok = await useAppStore.getState().clearDefaultSessionCookies()
-              if (ok) {
-                toast.success(
-                  t(
-                    'auto.components.settings.BrowserProfileRow.2d4bea7f35',
-                    'Default cookies cleared.'
-                  )
-                )
-              }
-            }}
-          >
-            <Trash2 className="size-3" />
-          </Button>
-        ) : (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-7 text-muted-foreground hover:text-destructive"
-            onClick={async () => {
-              const ok = await useAppStore.getState().deleteBrowserSessionProfile(profile.id)
-              if (ok) {
-                toast.success(
-                  t(
-                    'auto.components.settings.BrowserProfileRow.8e636cae25',
-                    'Profile "{{value0}}" removed.',
-                    { value0: profile.label }
-                  )
-                )
-              }
-            }}
-          >
-            <Trash2 className="size-3" />
-          </Button>
-        )}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {isDefault ? (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7 text-muted-foreground hover:text-destructive"
+                aria-label={trashLabel}
+                disabled={!profile.source}
+                onClick={async () => {
+                  const ok = await useAppStore.getState().clearDefaultSessionCookies()
+                  if (ok) {
+                    toast.success(
+                      t(
+                        'auto.components.settings.BrowserProfileRow.2d4bea7f35',
+                        'Default cookies cleared.'
+                      )
+                    )
+                  }
+                }}
+              >
+                <Trash2 className="size-3" />
+              </Button>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-7 text-muted-foreground hover:text-destructive"
+                aria-label={trashLabel}
+                onClick={async () => {
+                  const ok = await useAppStore.getState().deleteBrowserSessionProfile(profile.id)
+                  if (ok) {
+                    toast.success(
+                      t(
+                        'auto.components.settings.BrowserProfileRow.8e636cae25',
+                        'Profile "{{value0}}" removed.',
+                        { value0: profile.label }
+                      )
+                    )
+                  }
+                }}
+              >
+                <Trash2 className="size-3" />
+              </Button>
+            )}
+          </TooltipTrigger>
+          <TooltipContent side="top" sideOffset={4}>
+            {trashLabel}
+          </TooltipContent>
+        </Tooltip>
       </div>
     </div>
   )
